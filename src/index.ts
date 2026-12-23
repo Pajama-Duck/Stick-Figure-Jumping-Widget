@@ -106,14 +106,15 @@ const backgroundTiles = Array.from({ length: WIDTH*HEIGHT }, (_, i) => {
 
   return new Tile({
     char: '.',
-    pos: new Vector(x, y)
+    pos: new Vector(x, y),
+    color: new Color(255, 255, 255, 0.3)
   });
 });
 
 
 
 var platform = Array.from({length: HEIGHT/3}, (_, i) => {
-  return new Platform(Math.floor(Math.random() * (WIDTH-4)), HEIGHT - (3*i));
+  return new Platform(Math.floor(Math.random() * (WIDTH-4)), (HEIGHT-1) - (3*i));
 });
 
 
@@ -224,11 +225,12 @@ document.addEventListener('keydown', e => {
 
 
 //gravity ( character falls if not on ground or platform)
-/* document.addEventListener('DOMContentLoaded', e=>{});
-const btnClick = new CustomEvent("click");
-startButton.addEventListener("click", startGame);
-startButton.dispatchEvent(btnClick); */
-startGame();
+
+startButton.tiles.forEach(tile => {
+    document.getElementById("asc-engine-tile-" + tile.id)?.addEventListener("click", startGame);
+  });
+
+//startGame();
 setInterval(characterFalls, 300);
 setInterval(platformsFall, 1500);
 function characterFalls(){
@@ -316,6 +318,7 @@ function wait(ms: any) {
 function startGame(){
   gameRunning = true;
   renderer.removeLayer("title", layers.titleScreen);
+  
 }
 
 
