@@ -12,6 +12,9 @@ const HEIGHT = 30;
 var gameRunning = false;
 var gravityActive = true;
 var isTouchingGround = true;
+var score_ones = 0;
+var score_tens = 0;
+var score_hundreds = 0;
 
 
 
@@ -21,10 +24,16 @@ const layers: Record<string, Layer> = {
   background: new Layer({ size: new Vector(WIDTH, HEIGHT) }),
   platforms: new Layer({size: new Vector(WIDTH, HEIGHT)}),
   actor: new Layer({ size: new Vector(WIDTH, HEIGHT) }),
+  scoreboard: new Layer({size: new Vector(WIDTH, 3)}),
+  pauseScreen: new Layer({size: new Vector(WIDTH, HEIGHT)}),
+  gameOver: new Layer({size: new Vector(WIDTH, HEIGHT)}),
   titleScreen: new Layer({size: new Vector(WIDTH, HEIGHT)})
 };
 
 
+/*******************************************************************************************************
+ *                                      Layer Elements                                                 *
+ *******************************************************************************************************/
 //start screen layer elements
 const blankScreen = Array.from({ length: WIDTH*HEIGHT }, (_, i) => {
   const x = i % WIDTH;1
@@ -37,11 +46,9 @@ const blankScreen = Array.from({ length: WIDTH*HEIGHT }, (_, i) => {
   });
 });
 
-const title = new TextBox("This is a game", new Vector(WIDTH/2 - 7, HEIGHT/2));
+const title = new TextBox("Platform Jumper", new Vector(WIDTH/2 - 8, HEIGHT/2));
 
 const startButton = new Button(11, 3, new Vector(WIDTH/2 - 6, HEIGHT/2 + 2), "Start");
-
-//put something below
 
 
 //game layer elements
@@ -97,9 +104,23 @@ const playerBodyStanding = Array.from({length: 9}, (_, i) => {
 })
 
 
+//score and pause layer elements
+var scoreboard = Array.from({length: 3}, (_, i) => {
+  const x = i;
+  const y = 1;
 
+  return new Tile({
+    char: '0',
+    pos: new Vector(x, y),
+  })
+});
 
+const pause_button = new Button(4, 3, new Vector(WIDTH - 4, 0), "||");
 
+const pause_text = new TextBox("You have Paused the Game", new Vector(WIDTH / 2 - 12, HEIGHT/2 - 2));
+const resume_psa = new TextBox("Press the down arrow to resume", new Vector(WIDTH/2 - 15, HEIGHT/2 + 2));
+
+// background elements 
 const backgroundTiles = Array.from({ length: WIDTH*HEIGHT }, (_, i) => {
   const x = i % WIDTH;1
   const y = Math.floor(i / WIDTH);
@@ -119,6 +140,9 @@ var platform = Array.from({length: HEIGHT/3}, (_, i) => {
 
 
 
+/*******************************************************************************************************
+ *                                       Layer Rendering                                               *
+ *******************************************************************************************************/
 
 //add layers to the renderer
 const renderer = new Renderer();
@@ -126,6 +150,7 @@ renderer.setSize(20);
 renderer.addLayer('background', layers.background);
 renderer.addLayer('platforms', layers.platforms);
 renderer.addLayer('actor', layers.actor);
+renderer.addLayer('scoreboard', layers.scoreboard);
 renderer.addLayer('title', layers.titleScreen);
 
 
@@ -146,6 +171,10 @@ var draw = () => {
   platform.forEach(Platform => Platform.tiles.forEach(tile => layers.platforms.draw(tile)));
   blankScreen.forEach(tile => layers.titleScreen.draw(tile));
   title.tiles.forEach(tile => layers.titleScreen.draw(tile));
+  scoreboard.forEach(tile => layers.scoreboard.draw(tile));
+  pause_button.tiles.forEach(tile => layers.scoreboard.draw(tile));
+  pause_text.tiles.forEach(tile => layers.pauseScreen.draw(tile));
+  resume_psa.tiles.forEach(tile => layers.pauseScreen.draw(tile));
   startButton.tiles.forEach(tile => layers.titleScreen.draw(tile));
   renderer.commit();
 
@@ -154,52 +183,38 @@ var draw = () => {
 
 draw();
 //controls for character
-/*normal character movement, such as in an rpg
-document.addEventListener('keydown', e => {
-  switch (e.key) {
-    case 'ArrowUp': {
-      player.pos.add(new Vector(0, -1));
-      break;
-    }
-    case 'ArrowDown': {
-      player.pos.add(new Vector(0, 1));
-      break;
-    }
-    case 'ArrowLeft': {
-      player.pos.add(new Vector(-1, 0));
-      break;
-    }
-    case 'ArrowRight': {
-      player.pos.add(new Vector(1, 0));
-      break;
-    }
-  }
-})*/
+
+
+
+/*******************************************************************************************************
+ *                                              Events                                                 *
+ *******************************************************************************************************/
 
 //jumping game character movement
 document.addEventListener('keydown', e => {
   switch (e.key) {
     case 'ArrowUp': {
-      if(isTouchingGround == true){
+      if(isTouchingGround == true && gameRunning == true){
         
 
         
         characterJumpAnimate;
-        setTimeout(characterJump, 50);
-        setTimeout(characterJump, 75);
-        setTimeout(characterJump, 100);
-        setTimeout(characterJump, 125);
-        setTimeout(characterJump, 150);
-        setTimeout(characterJump, 175);
-        setTimeout(characterJump, 225);
-        setTimeout(characterJump, 250);
+      setTimeout(characterJump, 50);
+      setTimeout(characterJump, 50);
+      setTimeout(characterJump, 75);
+      setTimeout(characterJump, 100);
+      setTimeout(characterJump, 125);
+      setTimeout(characterJump, 150);
+      setTimeout(characterJump, 175);
+      setTimeout(characterJump, 225);
+      setTimeout(characterJump, 250);
         
       }
       break;
       
     }
     case 'ArrowLeft': {
-      if(!(player.pos.x !<= 1)){
+      if(!(player.pos.x !<= 1) && gameRunning == true){
         player.pos.add(new Vector(-1, 0));
         playerBodyStanding.forEach(tile => tile.pos.add(new Vector(-1, 0)));
         if(playerOnPlatform() == false && player.pos.y < HEIGHT - 1){
@@ -210,7 +225,7 @@ document.addEventListener('keydown', e => {
       break;
     }
     case 'ArrowRight': {
-      if(!(player.pos.x >= WIDTH - 2)){
+      if(!(player.pos.x >= WIDTH - 2) && gameRunning == true){
         player.pos.add(new Vector(1, 0));
         playerBodyStanding.forEach(tile => tile.pos.add(new Vector(1, 0)));
         if(playerOnPlatform() == false && player.pos.y < HEIGHT - 1){
@@ -223,16 +238,17 @@ document.addEventListener('keydown', e => {
   }
 })
 
+pause_button.addEvent(pauseGame);
+startButton.addEvent(startGame);
 
+
+/*******************************************************************************************************
+ *                                      Miscellaneous Functions                                        *
+ *******************************************************************************************************/
 //gravity ( character falls if not on ground or platform)
+var fallingChar = setInterval(characterFalls, 200);
+var fallingPlat = setInterval(platformsFall, 1000);
 
-startButton.tiles.forEach(tile => {
-    document.getElementById("asc-engine-tile-" + tile.id)?.addEventListener("click", startGame);
-  });
-
-//startGame();
-setInterval(characterFalls, 300);
-setInterval(platformsFall, 1500);
 function characterFalls(){
   if(isTouchingGround == false && gameRunning == true && gravityActive == true){
     player.pos.add(new Vector(0, 1));
@@ -266,7 +282,30 @@ function platformsFall(){
         Platform.tiles[3].pos.x = Platform.tiles[0].pos.x +3;
       }
     });
-    
+    ++score_ones;
+    if(score_ones >= 10){
+      ++score_tens;
+      score_ones = 0;
+      if(score_tens >= 10) {
+        ++score_hundreds;
+        score_tens = 0;
+        if(score_hundreds >= 10){
+          gameRunning = false;
+        }
+      }
+      if(score_hundreds == 0 && score_tens == 5 && score_ones == 0){
+        clearInterval(fallingPlat);
+        fallingPlat = setInterval(platformsFall, 750);
+      }
+      if(score_hundreds == 1 && score_tens == 0 && score_ones == 0){
+        clearInterval(fallingPlat);
+        fallingPlat = setInterval(platformsFall, 500);
+      }
+    }
+    scoreboard[0].char = score_hundreds.toString();
+    scoreboard[1].char = score_tens.toString();
+    scoreboard[2].char = score_ones.toString();
+
   }
 }
 
@@ -310,17 +349,54 @@ function playerOnPlatform(): boolean
 
 
 function wait(ms: any) {
-  return new Promise(resolve => setTimeout(resolve, ms));
+  return new Promise(resolve =>setTimeout(resolve, ms));
 }
 
 
 //event functions
 function startGame(){
-  gameRunning = true;
   renderer.removeLayer("title", layers.titleScreen);
+  document.addEventListener('keydown', listenForJump);
+}
+
+function listenForJump(j: KeyboardEvent){
+  if(j.key == 'ArrowUp'){
+      runGame();
+  }
   
 }
 
+function listenForDown(j: KeyboardEvent){
+  if(j.key == 'ArrowDown'){
+    gameRunning = true;
+    renderer.removeLayer("pauseScreen", layers.pauseScreen);
+    document.removeEventListener('keydown', listenForJump);
+  }
+}
+
+function runGame(){
+  gameRunning = true;
+  document.removeEventListener('keydown', listenForJump);
+
+  //run the first jump
+  characterJumpAnimate;
+    setTimeout(characterJump, 50);
+    setTimeout(characterJump, 50);
+    setTimeout(characterJump, 75);
+    setTimeout(characterJump, 100);
+    setTimeout(characterJump, 125);
+    setTimeout(characterJump, 150);
+    setTimeout(characterJump, 175);
+    setTimeout(characterJump, 225);
+    setTimeout(characterJump, 250);
+}
+
+function pauseGame(){
+  gameRunning = false;
+  renderer.addLayer("pauseScreen", layers.pauseScreen);
+
+  document.addEventListener('keydown', listenForDown);
+}
 
 /* Character Assets
 

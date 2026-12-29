@@ -44,7 +44,7 @@ export default class Button extends EventTarget{
             }
 
             //center the text if possible
-            if(i == Math.floor(height/2) * width + Math.floor(width/2 - 2)){
+            if(i == Math.floor(height/2) * width + Math.floor(width/2 - Math.floor(text.length / 2))){
                 char = text[0];
                 printingText += 1;
             } else if (printingText != 0 && printingText < text.length ) {
@@ -67,5 +67,14 @@ export default class Button extends EventTarget{
         });
         
     }
+
+    //events must be added after the renderer draws the layers
+    addEvent(name: EventListenerOrEventListenerObject){
+        this.tiles.forEach(tile =>{
+            document.getElementById("asc-engine-tile-" + tile.id)?.addEventListener("click", name);
+        })
+    }
+    
+    
 
 }
