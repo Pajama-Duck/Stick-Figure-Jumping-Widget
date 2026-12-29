@@ -120,6 +120,25 @@ const pause_button = new Button(4, 3, new Vector(WIDTH - 4, 0), "||");
 const pause_text = new TextBox("You have Paused the Game", new Vector(WIDTH / 2 - 12, HEIGHT/2 - 2));
 const resume_psa = new TextBox("Press the down arrow to resume", new Vector(WIDTH/2 - 15, HEIGHT/2 + 2));
 
+// game end elements
+
+const endBackground = Array.from({ length: WIDTH*HEIGHT }, (_, i) => {
+  const x = i % WIDTH;1
+  const y = Math.floor(i / WIDTH);
+
+  return new Tile({
+    char: ' ',
+    pos: new Vector(x, y),
+    color: new Color(0, 0, 0, 1)
+  });
+});
+
+var endText = new TextBox("Game Over", new Vector(WIDTH / 2 - 4, HEIGHT/2 - 2));
+var scoreText = new TextBox("Score: 000", new Vector(WIDTH / 2 - 5, HEIGHT/2 + 2));
+var restart = new Button(9, 3, new Vector(WIDTH/2 - 4, HEIGHT/2 + 4), "Restart");
+
+
+
 // background elements 
 const backgroundTiles = Array.from({ length: WIDTH*HEIGHT }, (_, i) => {
   const x = i % WIDTH;1
@@ -169,13 +188,17 @@ var draw = () => {
   layers.actor.draw(player);
   playerBodyStanding.forEach(tile => layers.actor.draw(tile));
   platform.forEach(Platform => Platform.tiles.forEach(tile => layers.platforms.draw(tile)));
-  blankScreen.forEach(tile => layers.titleScreen.draw(tile));
-  title.tiles.forEach(tile => layers.titleScreen.draw(tile));
   scoreboard.forEach(tile => layers.scoreboard.draw(tile));
   pause_button.tiles.forEach(tile => layers.scoreboard.draw(tile));
+  blankScreen.forEach(tile => layers.titleScreen.draw(tile));
+  title.tiles.forEach(tile => layers.titleScreen.draw(tile));
   pause_text.tiles.forEach(tile => layers.pauseScreen.draw(tile));
   resume_psa.tiles.forEach(tile => layers.pauseScreen.draw(tile));
   startButton.tiles.forEach(tile => layers.titleScreen.draw(tile));
+  endBackground.forEach(tile => layers.gameOver.draw(tile));
+  endText.tiles.forEach(tile => layers.gameOver.draw(tile));
+  scoreText.tiles.forEach(tile => layers.gameOver.draw(tile));
+  restart.tiles.forEach(tile => layers.gameOver.draw(tile));
   renderer.commit();
 
   requestAnimationFrame(draw);
@@ -245,20 +268,17 @@ startButton.addEvent(startGame);
 /*******************************************************************************************************
  *                                      Miscellaneous Functions                                        *
  *******************************************************************************************************/
+var fallingChar: number;
+var fallingPlat: number;
 //gravity ( character falls if not on ground or platform)
-var fallingChar = setInterval(characterFalls, 200);
-var fallingPlat = setInterval(platformsFall, 1000);
-
 function characterFalls(){
   if(isTouchingGround == false && gameRunning == true && gravityActive == true){
     player.pos.add(new Vector(0, 1));
     playerBodyStanding.forEach(tile => tile.pos.add(new Vector(0, 1)));
-    if(player.pos.y >= HEIGHT - 1 ) {
-      isTouchingGround = true;
-      if(player.pos.y > HEIGHT){
-        playerBodyStanding.forEach(tile => tile.pos.add(new Vector(0, -1)));
-        player.pos.y = HEIGHT - 1;
-      }
+    if(player.pos.y >= HEIGHT ) {
+      gameOver(winCondition.lose);
+      player.pos.y -= 1;
+      playerBodyStanding.forEach(tile => tile.pos.add(new Vector(0, -1)));
       
     }else if(playerOnPlatform()){ //player standing on platform 
       isTouchingGround = true;
@@ -301,6 +321,9 @@ function platformsFall(){
         clearInterval(fallingPlat);
         fallingPlat = setInterval(platformsFall, 500);
       }
+    }
+    if(score_hundreds == 9 && score_tens == 9 && score_ones == 9){
+      gameOver(winCondition.win);
     }
     scoreboard[0].char = score_hundreds.toString();
     scoreboard[1].char = score_tens.toString();
@@ -356,6 +379,22 @@ function wait(ms: any) {
 //event functions
 function startGame(){
   renderer.removeLayer("title", layers.titleScreen);
+  renderer.removeLayer("gameOver", layers.gameOver);
+  player.pos.x = Math.floor(WIDTH/2);
+  player.pos.y = HEIGHT - 1;
+  const standingChars = ["", "0", "", "/", "|", "\\", "L", "", "L"];
+  playerBodyStanding.forEach((tile, i) => {
+    tile.pos.x = player.pos.x - 1 + i % 3;
+    tile.pos.y = player.pos.y - 2 + Math.floor(i / 3);
+    tile.char = standingChars[i];
+  });
+  isTouchingGround = true;
+  score_hundreds = 0;
+  score_tens = 0;
+  score_ones = 0;
+  scoreboard.forEach(tile => tile.char = "0");
+  fallingChar = setInterval(characterFalls, 200);
+  fallingPlat = setInterval(platformsFall, 1000);
   document.addEventListener('keydown', listenForJump);
 }
 
@@ -397,6 +436,30 @@ function pauseGame(){
 
   document.addEventListener('keydown', listenForDown);
 }
+
+function gameOver(winCon: winCondition){
+  gameRunning = false;
+  clearInterval(fallingPlat);
+  clearInterval(fallingChar);
+  renderer.addLayer("gameOver", layers.gameOver);
+  restart.addEvent(startGame);
+  scoreText.tiles[7].char = score_hundreds.toString();
+  scoreText.tiles[8].char = score_tens.toString();
+  scoreText.tiles[9].char = score_ones.toString();
+  switch(winCon){
+    case 0:
+      endText = new TextBox(" You Win ", new Vector(WIDTH / 2 - 4, HEIGHT/2 - 2));
+      break;
+    case 1:
+      break;
+  }
+  
+
+}
+
+
+
+enum winCondition{win, lose};
 
 /* Character Assets
 

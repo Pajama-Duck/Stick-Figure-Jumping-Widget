@@ -68,11 +68,23 @@ export default class Button extends EventTarget{
         
     }
 
-    //events must be added after the renderer draws the layers
     addEvent(name: EventListenerOrEventListenerObject){
-        this.tiles.forEach(tile =>{
-            document.getElementById("asc-engine-tile-" + tile.id)?.addEventListener("click", name);
-        })
+
+        //set of all tiles in the button
+        const tileIds = new Set(this.tiles.map(tile => "asc-engine-tile-" + tile.id));
+
+        document.addEventListener("click", event => {
+            const target = event.target;
+            if (!(target instanceof Element) || !tileIds.has(target.id)) {
+                return;
+            }
+
+            if (typeof name == "function") {
+                name.call(target, event);
+            } else {
+                name.handleEvent(event);
+            }
+        });
     }
     
     
