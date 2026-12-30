@@ -1,0 +1,36 @@
+#asc-engine-layer-container {
+  aspect-ratio: 1;
+  align-self: center;
+  width: 600px;
+  height: 900px;
+  margin-left: 0;
+  padding: 0;
+  font-family: Inconsolata, monospace, Courier;
+  position: relative;
+  overflow: hidden;
+}
+
+.asc-engine-layer {
+  object-fit: contain;
+  margin: 0;
+  padding: 0;
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+
+.asc-engine-tile {
+  position: absolute;
+}
+
+@media (width <= 768px) {
+  #asc-engine-layer-container {
+    visibility: hidden;
+    display: none;
+  }
+
+  .blog-post:has( > #asc-engine-layer-container) {
+    display: none;
+  }
+}
+/*# sourceMappingURL=Stick-Figure-Widget-Styles.css.map */

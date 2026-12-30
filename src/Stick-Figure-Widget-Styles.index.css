@@ -1,0 +1,39 @@
+#asc-engine-layer-container {
+    font-family: Inconsolata, monospace, Courier;
+    position: relative;
+    align-self: center;
+    aspect-ratio: 1;
+    width: 600px;
+    height: 900px;
+    margin-left: 0;
+    padding: 0;
+    overflow: hidden;
+}
+
+.asc-engine-layer {
+    position: absolute;
+    overflow: hidden;
+    object-fit: contain;
+    inset: 0;
+    margin: 0;
+    padding: 0;
+}
+
+.asc-engine-tile {
+    position: absolute;
+    
+}
+
+/* mobile device design (it won't work without a keyboard, so this makes it 
+ * disappear if the screen size is too small) */
+@media (max-width: 768px) {
+    #asc-engine-layer-container {
+    display: none;
+    visibility: hidden;
+    }
+
+    .blog-post:has(> #asc-engine-layer-container){
+        display: none;
+    }
+    
+}

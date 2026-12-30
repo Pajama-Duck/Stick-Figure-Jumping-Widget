@@ -19,6 +19,7 @@ var score_hundreds = 0;
 
 
 
+
 //all layers
 const layers: Record<string, Layer> = {
   background: new Layer({ size: new Vector(WIDTH, HEIGHT) }),
@@ -260,6 +261,18 @@ document.addEventListener('keydown', e => {
     }
   }
 })
+
+//disable scrolling with arrow keys while playing the game
+
+function arrow_keys_handler(e: KeyboardEvent) {
+  if (gameRunning && [
+    "ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight",
+    " ", "PageUp", "PageDown", "Home", "End"
+  ].includes(e.key)) {
+    e.preventDefault();
+  }
+};
+document.addEventListener("keydown", arrow_keys_handler, false);
 
 pause_button.addEvent(pauseGame);
 startButton.addEvent(startGame);
