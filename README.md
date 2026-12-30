@@ -1,8 +1,6 @@
 # Stick Figure Jumping Widget
 
-This game is a recreation of the game Doodle Jump done with ASCII characters and typescript. It can be embedded within any website to allow users to play a little game. **Currently a work in progress**
-
-
+This game is a recreation of the game Doodle Jump done with ASCII characters and typescript. It can be embedded within any website to allow users to play a little game. 
 
 ## In Progress:
 - more interesting UI
@@ -20,3 +18,5 @@ This game is a recreation of the game Doodle Jump done with ASCII characters and
 
 If you are wanting to edit the code, keep everything and edit files in src. This project is set up to run locally using npm and compiles the typescript to JavaScript so it works with html (typescript files are in src, JavaScript is in dist)
 
+
+![An image of the game during play](<Screenshot 2026-12-30 142231.png>)
